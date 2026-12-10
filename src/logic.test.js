@@ -125,14 +125,16 @@ test('createOrderRecord and buildWhatsAppOrderConfirmUrl generate consistent ord
 });
 
 test('filterMenuItems filters by category and search query', () => {
-  assert.equal(filterMenuItems(MENU_ITEMS, 'Semua', '').length, 12);
+  assert.equal(filterMenuItems(MENU_ITEMS, 'Semua', '').length, 13);
   assert.equal(filterMenuItems(MENU_ITEMS, 'Makanan Berat', '').length, 4);
-  assert.equal(filterMenuItems(MENU_ITEMS, 'Camilan', '').length, 1);
+  assert.equal(filterMenuItems(MENU_ITEMS, 'Camilan', '').length, 2);
   assert.equal(filterMenuItems(MENU_ITEMS, 'Snack Warung', '').length, 5);
   assert.equal(filterMenuItems(MENU_ITEMS, 'Minuman', '').length, 1);
   assert.equal(filterMenuItems(MENU_ITEMS, 'Air Galon', '').length, 1);
   assert.equal(filterMenuItems(MENU_ITEMS, 'Semua', 'soto').length, 1);
   assert.equal(filterMenuItems(MENU_ITEMS, 'Semua', 'galon').length, 1);
+  assert.equal(filterMenuItems(MENU_ITEMS, 'Camilan', 'gorengan').length, 1);
+  assert.equal(filterMenuItems(MENU_ITEMS, 'Camilan', 'gorengan')[0].price, 5000);
   assert.equal(filterMenuItems(MENU_ITEMS, 'Snack Warung', 'balado').length, 1);
   assert.equal(filterMenuItems(MENU_ITEMS, 'Camilan', 'soto').length, 0);
 });

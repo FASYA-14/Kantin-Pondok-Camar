@@ -220,7 +220,7 @@ function renderHeaderAndHero() {
     els.navLoginLabel.textContent = `${state.resident.roomNumber} · ${firstName}`;
     els.mobileLoginLabel.textContent = state.resident.roomNumber;
     els.mobileLoginBtn.setAttribute('aria-label', `Profil kamar ${state.resident.roomNumber}`);
-    els.heroLoginLabel.textContent = `${state.resident.roomNumber} · Ubah Profil`;
+    els.heroLoginLabel.textContent = `${state.resident.roomNumber} · Ganti Kamar`;
     els.heroRoomHeading.textContent = `${state.resident.roomNumber} · ${state.resident.floor}`;
     els.cardLoginBtn.textContent = 'Ganti Kamar';
     els.heroResidentName.textContent = state.resident.name;
@@ -228,13 +228,13 @@ function renderHeaderAndHero() {
     els.navLoginLabel.textContent = 'Masuk Kamar';
     els.mobileLoginLabel.textContent = 'Masuk';
     els.mobileLoginBtn.setAttribute('aria-label', 'Masuk kamar kos');
-    els.heroLoginLabel.textContent = 'Login Kamar Pondok Camar';
-    els.heroRoomHeading.textContent = 'Belum Masuk Kamar';
+    els.heroLoginLabel.textContent = 'Masuk Kamar Kos';
+    els.heroRoomHeading.textContent = 'Belum Pilih Kamar';
     els.cardLoginBtn.textContent = 'Masuk';
     els.heroResidentName.textContent = 'Tamu Kos';
   }
 
-  els.heroOrderCount.textContent = `${orderCount} riwayat`;
+  els.heroOrderCount.textContent = `${orderCount} pesanan`;
 
   const defaultWaUrl = buildWhatsAppRequestUrl({ resident: state.resident });
   els.heroWaLink.href = defaultWaUrl;
@@ -425,8 +425,8 @@ function renderCartDrawer() {
     els.cartRoomDesc.textContent = `Atas nama ${state.resident.name} · Pondok Camar`;
     els.cartChangeRoomBtn.textContent = 'Ganti';
   } else {
-    els.cartRoomTitle.textContent = 'Belum masuk kamar kos';
-    els.cartRoomDesc.textContent = 'Pilih kamar Pondok Camar agar diantar tepat';
+    els.cartRoomTitle.textContent = 'Belum pilih kamar';
+    els.cartRoomDesc.textContent = 'Masuk dulu biar pengantarannya nggak nyasar';
     els.cartChangeRoomBtn.textContent = 'Masuk';
   }
 
@@ -526,12 +526,12 @@ function renderCartDrawer() {
 function renderCheckoutModal() {
   if (state.confirmedOrder) {
     const order = state.confirmedOrder;
-    els.checkoutModalTitle.textContent = 'Pesanan Berhasil Dibuat';
+    els.checkoutModalTitle.textContent = 'Sip, Pesanan Udah Masuk!';
     els.checkoutForm.hidden = true;
     els.checkoutReceipt.hidden = false;
 
     els.receiptOrderMeta.textContent = `${order.id} · ${order.status}`;
-    els.receiptHeading.textContent = `Pesanan sedang disiapkan untuk ${order.resident.roomNumber}`;
+    els.receiptHeading.textContent = `Pesanan lagi disiapin buat ${order.resident.roomNumber}`;
     els.receiptResident.textContent = `Atas nama ${order.resident.name} (${order.resident.floor}, Pondok Camar).`;
 
     els.receiptItemsList.textContent = '';
@@ -713,7 +713,7 @@ function renderCheckoutModal() {
 }
 
 function renderHistoryDrawer() {
-  els.historySubtitle.textContent = `Tersimpan lokal di perangkat Anda (${state.orders.length} transaksi)`;
+  els.historySubtitle.textContent = `Disimpen di perangkat kamu (${state.orders.length} pesanan)`;
   els.clearHistoryBtn.hidden = state.orders.length === 0;
 
   if (state.resident && state.orders.length > 0) {
@@ -860,8 +860,8 @@ function openLoginModal() {
   els.errResidentPhone.hidden = true;
 
   if (state.resident) {
-    els.loginTitle.textContent = 'Ubah Data Kamar Kos';
-    els.loginSubmitBtn.textContent = 'Simpan Perubahan';
+    els.loginTitle.textContent = 'Ganti Info Kamar Kos';
+    els.loginSubmitBtn.textContent = 'Simpan';
     els.logoutBtn.hidden = false;
     els.residentName.value = state.resident.name;
     els.residentFloor.value = state.resident.floor;
@@ -879,7 +879,7 @@ function openLoginModal() {
     }
   } else {
     els.loginTitle.textContent = 'Masuk sebagai Anak Kos';
-    els.loginSubmitBtn.textContent = 'Masuk ke Pondok Camar';
+    els.loginSubmitBtn.textContent = 'Simpan & Masuk';
     els.logoutBtn.hidden = true;
     els.residentName.value = '';
     els.residentRoom.value = 'Kamar 01';

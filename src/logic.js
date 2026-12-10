@@ -58,17 +58,17 @@ export function filterMenuItems(items, category, query) {
 export function validateResidentLogin(input) {
   const errors = {};
   if (!input.name || input.name.trim().length < 2) {
-    errors.name = 'Masukkan nama lengkap minimal 2 huruf.';
+    errors.name = 'Isi nama kamu dulu ya (minimal 2 huruf).';
   }
   if (!input.roomNumber || !input.roomNumber.trim()) {
-    errors.roomNumber = 'Pilih atau isi nomor kamar kos Anda.';
+    errors.roomNumber = 'Pilih atau tulis nomor kamar kos kamu.';
   }
   if (!input.floor || !input.floor.trim()) {
-    errors.floor = 'Pilih lantai kamar Anda.';
+    errors.floor = 'Pilih lantai kamar kamu dulu.';
   }
   const cleanPhone = String(input.phone || '').replace(/\D/g, '');
   if (!cleanPhone || cleanPhone.length < 9) {
-    errors.phone = 'Masukkan nomor WhatsApp aktif (minimal 9 digit).';
+    errors.phone = 'Isi nomor WA yang aktif ya (minimal 9 digit).';
   }
   return {
     valid: Object.keys(errors).length === 0,
@@ -106,19 +106,19 @@ export function buildWhatsAppRequestMessage(params = {}) {
   const senderRoom = params.resident
     ? `${params.resident.roomNumber} (${params.resident.floor})`
     : '[Nomor Kamar Pondok Camar]';
-  const menuText = params.requestedMenu?.trim() || '[Nama Makanan / Minuman yang di-request]';
+  const menuText = params.requestedMenu?.trim() || '[Menu yang pengen di-request]';
   const noteText = params.notes?.trim() || '-';
 
   return [
     'Halo Admin Dapur Pondok Camar,',
-    'Saya anak kos Pondok Camar ingin request menu tambahan:',
+    'Aku anak kos Pondok Camar mau nitip request menu dong:',
     '',
     `Nama: ${senderName}`,
     `Kamar: ${senderRoom}`,
     `Request Menu: ${menuText}`,
     `Catatan / Porsi: ${noteText}`,
     '',
-    'Terima kasih!',
+    'Makasih banyak ya!',
   ].join('\n');
 }
 
@@ -137,13 +137,13 @@ export function buildWhatsAppOrderConfirmUrl(order) {
     .join('\n');
 
   const message = [
-    `Halo Admin Dapur Pondok Camar, konfirmasi pesanan *${order.id}*:`,
+    `Halo Admin Dapur Pondok Camar, mau konfirmasi pesanan *${order.id}* nih:`,
     '',
     `Pemesan: ${order.resident.name}`,
-    `Lokasi: ${order.resident.roomNumber} (${order.resident.floor}), Pondok Camar`,
-    `Metode Bayar: ${order.paymentLabel}${order.paymentSubOption ? ` (${order.paymentSubOption})` : ''}`,
+    `Kamar: ${order.resident.roomNumber} (${order.resident.floor}), Pondok Camar`,
+    `Bayar pakai: ${order.paymentLabel}${order.paymentSubOption ? ` (${order.paymentSubOption})` : ''}`,
     '',
-    'Rincian Pesanan:',
+    'Detail Pesanan:',
     itemLines,
     `Total: ${formatRupiah(order.total)} (Gratis Ongkir Kos)`,
     order.note ? `Catatan: ${order.note}` : '',
