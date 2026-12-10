@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Sriracha&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/src/styles.css" />
@@ -164,7 +164,10 @@
                     class="hero-media-img"
                   />
                   <div class="hero-media-scrim">
-                    <p class="hero-media-caption">Masak dadakan tiap hari · Buka 07:00 – 22:30 WIB</p>
+                    <div class="hero-media-meta">
+                      <p class="hero-media-signature">Dapur Pondok Camar</p>
+                      <span class="hero-media-kicker">@dapurpondokcamar · Buka 07:00 – 22:30 WIB</span>
+                    </div>
                   </div>
                 </div>
 
@@ -215,18 +218,22 @@
             <!-- 4-Column Feature Strip -->
             <div class="hero-strip">
               <div class="hero-strip-item">
+                <span class="hero-strip-index mono-xs">01</span>
                 <p class="hero-strip-value tabular-nums">13 Pilihan Menu</p>
                 <p class="hero-strip-label">Nasi, gorengan, snack warung &amp; galon</p>
               </div>
               <div class="hero-strip-item">
+                <span class="hero-strip-index mono-xs">02</span>
                 <p class="hero-strip-value">Gratis Ongkir Kos</p>
                 <p class="hero-strip-label">Diantar langsung ke kamar Lt. 1–3</p>
               </div>
               <div class="hero-strip-item">
+                <span class="hero-strip-index mono-xs">03</span>
                 <p class="hero-strip-value">Bebas Pilih Bayar</p>
                 <p class="hero-strip-label">QRIS, E-Wallet, Transfer &amp; COD</p>
               </div>
               <div class="hero-strip-item">
+                <span class="hero-strip-index mono-xs">04</span>
                 <p class="hero-strip-value mono-inline">0813-9540-4866</p>
                 <p class="hero-strip-label">Bisa request menu langsung lewat WA</p>
               </div>
@@ -259,25 +266,44 @@
                 </div>
               </div>
 
-              <div id="category-tabs" role="tablist" aria-label="Kategori menu" class="segmented-tabs">
-                <button type="button" role="tab" aria-selected="true" data-category="Semua" class="tab-btn active">
-                  Semua
-                </button>
-                <button type="button" role="tab" aria-selected="false" data-category="Makanan Berat" class="tab-btn">
-                  Makanan Berat
-                </button>
-                <button type="button" role="tab" aria-selected="false" data-category="Camilan" class="tab-btn">
-                  Camilan
-                </button>
-                <button type="button" role="tab" aria-selected="false" data-category="Snack Warung" class="tab-btn">
-                  Snack Warung
-                </button>
-                <button type="button" role="tab" aria-selected="false" data-category="Minuman" class="tab-btn">
-                  Minuman
-                </button>
-                <button type="button" role="tab" aria-selected="false" data-category="Air Galon" class="tab-btn">
-                  Air Galon
-                </button>
+              <div class="menu-filter-bar">
+                <div class="menu-filter-controls">
+                  <div id="category-tabs" role="tablist" aria-label="Kategori menu" class="segmented-tabs">
+                    <button type="button" role="tab" aria-selected="true" data-category="Semua" class="tab-btn active">
+                      Semua
+                    </button>
+                    <button type="button" role="tab" aria-selected="false" data-category="Makanan Berat" class="tab-btn">
+                      Makanan Berat
+                    </button>
+                    <button type="button" role="tab" aria-selected="false" data-category="Camilan" class="tab-btn">
+                      Camilan
+                    </button>
+                    <button type="button" role="tab" aria-selected="false" data-category="Snack Warung" class="tab-btn">
+                      Snack Warung
+                    </button>
+                    <button type="button" role="tab" aria-selected="false" data-category="Minuman" class="tab-btn">
+                      Minuman
+                    </button>
+                    <button type="button" role="tab" aria-selected="false" data-category="Air Galon" class="tab-btn">
+                      Air Galon
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    id="favorite-filter-btn"
+                    aria-pressed="false"
+                    aria-label="Filter menu favorit atau paling sering dipesan"
+                    class="fav-filter-btn"
+                  >
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    <span>Paling Sering Dipesan</span>
+                  </button>
+                </div>
+
+                <p id="menu-result-count" class="menu-result-count tabular-nums">Menampilkan 13 menu</p>
               </div>
             </div>
 
@@ -713,6 +739,45 @@
           <ul id="history-list" class="history-list" hidden></ul>
         </div>
       </aside>
+    </div>
+
+    <!-- Menu Quick-View Modal -->
+    <div id="menu-detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title" hidden>
+      <div class="modal-card modal-lg modal-detail-card">
+        <button type="button" id="close-detail-btn" aria-label="Tutup detail menu" class="icon-close-btn detail-close-btn">
+          ✕
+        </button>
+
+        <div class="detail-grid">
+          <div class="detail-media">
+            <img id="detail-img" src="" alt="" referrerpolicy="no-referrer" class="detail-img" />
+          </div>
+
+          <div class="detail-body">
+            <div>
+              <p id="detail-meta" class="menu-meta"></p>
+              <h2 id="detail-modal-title" class="detail-title"></h2>
+              <p id="detail-desc" class="detail-desc"></p>
+            </div>
+
+            <div class="detail-delivery-note">
+              <svg class="icon-sm text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+              <span>Gratis antar ke kamar kos (Lt. 1–3) · Bisa bayar QRIS, E-Wallet, Transfer, atau COD</span>
+            </div>
+
+            <div class="detail-footer">
+              <div>
+                <span class="detail-price-label">Harga</span>
+                <p id="detail-price" class="detail-price tabular-nums"></p>
+              </div>
+              <div id="detail-action-wrap"></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="/src/app.js"></script>

@@ -9,6 +9,7 @@ import {
   createOrderRecord,
   filterMenuItems,
   formatRupiah,
+  getMenuOrderCounts,
   removeItemFromCart,
   safeLoadStorage,
   safeSaveStorage,
@@ -137,6 +138,25 @@ test('filterMenuItems filters by category and search query', () => {
   assert.equal(filterMenuItems(MENU_ITEMS, 'Camilan', 'gorengan')[0].price, 5000);
   assert.equal(filterMenuItems(MENU_ITEMS, 'Snack Warung', 'balado').length, 1);
   assert.equal(filterMenuItems(MENU_ITEMS, 'Camilan', 'soto').length, 0);
+
+  // Favorite / Paling Sering Dipesan filter
+  const favDefault = filterMenuItems(MENU_ITEMS, 'Semua', '', { onlyFavorites: true });
+  assert.equal(favDefault.length, 6);
+  assert.equal(
+    filterMenuItems(MENU_ITEMS, 'Camilan', '', { onlyFavorites: true }).length,
+    1,
+  );
+
+  // Boosts user's most-ordered items to the front
+  const soto = MENU_ITEMS.find((m) => m.id === 'soto-ayam-lamongan');
+  const mockOrders = [{ items: [{ item: soto, quantity: 3 }] }];
+  assert.deepEqual(getMenuOrderCounts(mockOrders), { 'soto-ayam-lamongan': 3 });
+  const favWithHistory = filterMenuItems(MENU_ITEMS, 'Semua', '', {
+    onlyFavorites: true,
+    orders: mockOrders,
+  });
+  assert.equal(favWithHistory[0].id, 'soto-ayam-lamongan');
+  assert.equal(favWithHistory.length, 7);
 });
 
 test('safeLoadStorage and safeSaveStorage roundtrip JSON safely', () => {

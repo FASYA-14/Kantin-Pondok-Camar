@@ -1,15 +1,19 @@
 import { WHATSAPP_ADMIN_NUMBER } from './data.js';
 
+// Kunci penyimpanan data di localStorage browser
 export const STORAGE_KEYS = {
   RESIDENT: 'pondok_camar_resident_v1',
   CART: 'pondok_camar_cart_v1',
   ORDERS: 'pondok_camar_orders_v1',
 };
 
+// Format angka ke format mata uang Rupiah
 export function formatRupiah(amount) {
   const safeAmount = Number.isFinite(amount) ? Math.round(amount) : 0;
   return `Rp ${safeAmount.toLocaleString('id-ID')}`;
 }
+
+// Fungsi pengelolaan keranjang belanja (tambah, ubah jumlah, hapus, dan hitung total)
 
 export function addItemToCart(cart, item) {
   const existing = cart.find((entry) => entry.item.id === item.id);
@@ -41,20 +45,58 @@ export function calculateCartSummary(cart) {
   return { itemCount, subtotal, deliveryFee, total };
 }
 
-export function filterMenuItems(items, category, query) {
+// Hitung berapa kali tiap menu pernah dipesan dari riwayat transaksi
+export function getMenuOrderCounts(orders = []) {
+  const counts = {};
+  for (const order of orders) {
+    if (!Array.isArray(order?.items)) continue;
+    for (const entry of order.items) {
+      const id = entry?.item?.id;
+      const qty = Number(entry?.quantity) || 0;
+      if (id && qty > 0) {
+        counts[id] = (counts[id] || 0) + qty;
+      }
+    }
+  }
+  return counts;
+}
+
+// Filter daftar menu berdasarkan kategori, kata kunci pencarian, dan tombol favorit
+export function filterMenuItems(items, category, query, options = {}) {
   const normalizedQuery = (query || '').trim().toLowerCase();
-  return items.filter((item) => {
+  const { onlyFavorites = false, orders = [] } = options;
+  const orderCounts = getMenuOrderCounts(orders);
+
+  const filtered = items.filter((item) => {
     const matchesCategory = category === 'Semua' || item.category === category;
     if (!matchesCategory) return false;
+
+    if (onlyFavorites) {
+      const isPopular = Boolean(item.isFavorite) || (orderCounts[item.id] || 0) > 0;
+      if (!isPopular) return false;
+    }
+
     if (!normalizedQuery) return true;
     return (
       item.name.toLowerCase().includes(normalizedQuery) ||
       item.description.toLowerCase().includes(normalizedQuery) ||
-      item.category.toLowerCase().includes(normalizedQuery)
+      item.category.toLowerCase().includes(normalizedQuery) ||
+      (item.tag || '').toLowerCase().includes(normalizedQuery)
     );
+  });
+
+  if (!onlyFavorites) {
+    return filtered;
+  }
+
+  return [...filtered].sort((a, b) => {
+    const diff = (orderCounts[b.id] || 0) - (orderCounts[a.id] || 0);
+    if (diff !== 0) return diff;
+    return Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite));
   });
 }
 
+// Validasi form data penghuni kos (nama, kamar, lantai, nomor WA)
 export function validateResidentLogin(input) {
   const errors = {};
   if (!input.name || input.name.trim().length < 2) {
@@ -101,6 +143,7 @@ export function createOrderRecord(params) {
   };
 }
 
+// Buat format pesan dan tautan WhatsApp untuk request menu di luar daftar
 export function buildWhatsAppRequestMessage(params = {}) {
   const senderName = params.resident?.name?.trim() || '[Nama Kamu]';
   const senderRoom = params.resident
@@ -154,6 +197,7 @@ export function buildWhatsAppOrderConfirmUrl(order) {
   return `https://wa.me/${WHATSAPP_ADMIN_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
+// Simpan dan muat data JSON dengan aman ke localStorage
 export function safeLoadStorage(storage, key, fallback) {
   if (!storage) return fallback;
   try {

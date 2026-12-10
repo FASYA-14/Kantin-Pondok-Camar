@@ -1,3 +1,4 @@
+// Kontak WhatsApp dan informasi lokasi Pondok Camar 1
 export const WHATSAPP_ADMIN_NUMBER = '6281395404866';
 export const WHATSAPP_DISPLAY_NUMBER = '0813-9540-4866';
 
@@ -9,6 +10,7 @@ export const KOST_INFO = {
     'https://www.google.com/maps?q=Pondok+Camar+1,+Gg.+Bp+Hari,+Ledeng,+Kec.+Cidadap,+Kota+Bandung,+Jawa+Barat+40143&t=&z=16&ie=UTF8&iwloc=&output=embed',
 };
 
+// Daftar kamar kos per lantai (Lt. 1 - Lt. 3)
 export const PONDOK_CAMAR_ROOMS = [
   { room: 'Kamar 01', floor: 'Lantai 1' },
   { room: 'Kamar 02', floor: 'Lantai 1' },
@@ -32,6 +34,7 @@ export const PONDOK_CAMAR_ROOMS = [
   { room: 'Kamar 20', floor: 'Lantai 3' },
 ];
 
+// Katalog menu kantin dan snack warung Pondok Camar
 export const MENU_ITEMS = [
   {
     id: 'ayam-geprek-matah',
@@ -43,6 +46,7 @@ export const MENU_ITEMS = [
       'Ayam crispy digeprek anget pake sambal matah seger, nasi pulen, plus lalapan timun.',
     image: '/src/assets/images/food_ayam_geprek_matah_1796908364384.jpg',
     tag: 'Favorit Anak Kos',
+    isFavorite: true,
   },
   {
     id: 'nasi-goreng-kampung',
@@ -54,6 +58,7 @@ export const MENU_ITEMS = [
       'Nasgor bumbu rumahan gurih pake telur ceplok, acar timun, dan kerupuk udang.',
     image: '/src/assets/images/food_nasi_goreng_kampung_1796908363480.jpg',
     tag: 'Porsi Kenyang',
+    isFavorite: true,
   },
   {
     id: 'mie-tektek-kuah',
@@ -65,6 +70,7 @@ export const MENU_ITEMS = [
       'Mie kuning kuah anget gurih isi suwiran ayam, telur rebus, sawi, dan taburan bawang goreng.',
     image: '/src/assets/images/food_mie_tektek_kuah_1796908362946.jpg',
     tag: 'Pas Buat Malam',
+    isFavorite: false,
   },
   {
     id: 'soto-ayam-lamongan',
@@ -76,6 +82,7 @@ export const MENU_ITEMS = [
       'Soto kuah kuning seger pake ayam suwir, soun, telur, bubuk koya gurih, jeruk nipis, dan sambel.',
     image: '/src/assets/images/food_soto_ayam_lamongan_1796908364425.jpg',
     tag: 'Anget & Seger',
+    isFavorite: false,
   },
   {
     id: 'gorengan-hangat-4',
@@ -87,6 +94,7 @@ export const MENU_ITEMS = [
       'Dapet 4 gorengan campur yang baru diangkat (bakwan, tahu isi, tempe, pisang goreng) plus cabai rawit.',
     image: '/src/assets/images/food_gorengan_campur_1796913595292.jpg',
     tag: '5rb Dapat 4',
+    isFavorite: true,
   },
   {
     id: 'pisang-bakar-keju',
@@ -98,6 +106,7 @@ export const MENU_ITEMS = [
       'Pisang kepok bakar mentega yang manis, dikasih parutan keju cheddar dan meses cokelat di atasnya.',
     image: '/src/assets/images/food_pisang_bakar_keju_1796908364437.jpg',
     tag: 'Temen Nugas',
+    isFavorite: false,
   },
   {
     id: 'es-teh-tarik-aren',
@@ -109,6 +118,7 @@ export const MENU_ITEMS = [
       'Teh tarik dingin yang creamy campur susu evaporasi dan gula aren asli, seger buat siang-siang.',
     image: '/src/assets/images/drink_es_teh_tarik_aren_1796908365892.jpg',
     tag: 'Dingin Seger',
+    isFavorite: true,
   },
   {
     id: 'keripik-singkong-balado',
@@ -120,6 +130,7 @@ export const MENU_ITEMS = [
       'Keripik singkong renyah bumbu balado merah manis pedas ala warung, enak buat nyemil di kamar.',
     image: '/src/assets/images/snack_keripik_singkong_balado_1796911535313.jpg',
     tag: 'Manis Pedas',
+    isFavorite: false,
   },
   {
     id: 'makaroni-bantet-pedas',
@@ -131,6 +142,7 @@ export const MENU_ITEMS = [
       'Makaroni goreng renyah gurih pake bubuk cabai dan wangi daun jeruk, temen wajib pas begadang.',
     image: '/src/assets/images/snack_makaroni_bantet_pedas_1796911535792.jpg',
     tag: 'Laris di Warung',
+    isFavorite: true,
   },
   {
     id: 'kacang-pilus-sukro',
@@ -142,6 +154,7 @@ export const MENU_ITEMS = [
       'Paket jajan warung isi kacang atom gurih sama pilus renyah, cocok buat temen nonton atau ngobrol.',
     image: '/src/assets/images/snack_kacang_pilus_sukro_1796911535704.jpg',
     tag: 'Gurih Renyah',
+    isFavorite: false,
   },
   {
     id: 'wafer-cokelat-biskuit',
@@ -153,6 +166,7 @@ export const MENU_ITEMS = [
       'Isi wafer cokelat sama biskuit susu kemasan warung, lumayan banget buat ganjal laper malem-malem.',
     image: '/src/assets/images/snack_wafer_cokelat_biskuit_1796911536519.jpg',
     tag: 'Jajan Warung',
+    isFavorite: false,
   },
   {
     id: 'kerupuk-seblak-kering',
@@ -164,6 +178,7 @@ export const MENU_ITEMS = [
       'Kerupuk seblak bantat pedes gurih wangi kencur khas warung kos, sekali makan susah berenti.',
     image: '/src/assets/images/snack_seblak_kering_kencur_1796911536879.jpg',
     tag: 'Pedas Nagih',
+    isFavorite: false,
   },
   {
     id: 'air-galon-isi-ulang',
@@ -175,6 +190,7 @@ export const MENU_ITEMS = [
       'Air minum galon isi ulang bersih 19 liter tutup segel baru, gratis dianter sekaligus dipasang ke dispenser.',
     image: '/src/assets/images/drink_air_galon_isi_ulang_1796911535874.jpg',
     tag: 'Tukar Galon',
+    isFavorite: true,
   },
 ];
 

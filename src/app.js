@@ -14,6 +14,7 @@ import {
   createOrderRecord,
   filterMenuItems,
   formatRupiah,
+  getMenuOrderCounts,
   removeItemFromCart,
   safeLoadStorage,
   safeSaveStorage,
@@ -21,11 +22,13 @@ import {
   validateResidentLogin,
 } from './logic.js';
 
+// State utama aplikasi (diambil dari localStorage saat halaman dibuka)
 const state = {
   resident: safeLoadStorage(window.localStorage, STORAGE_KEYS.RESIDENT, null),
   cart: safeLoadStorage(window.localStorage, STORAGE_KEYS.CART, []),
   orders: safeLoadStorage(window.localStorage, STORAGE_KEYS.ORDERS, []),
   categoryFilter: 'Semua',
+  onlyFavorites: false,
   searchQuery: '',
   orderNote: '',
   requestedMenu: '',
@@ -34,8 +37,10 @@ const state = {
   selectedSubOption: PAYMENT_OPTIONS[0].subOptions[0],
   copiedAccount: false,
   confirmedOrder: null,
+  activeDetailItemId: null,
   historyScope: 'all',
   toastTimer: null,
+  cartBumpTimer: null,
 };
 
 // DOM References
@@ -57,6 +62,8 @@ const els = {
   heroWaLink: document.getElementById('hero-wa-link'),
   menuSearchInput: document.getElementById('menu-search-input'),
   categoryTabs: document.getElementById('category-tabs'),
+  favoriteFilterBtn: document.getElementById('favorite-filter-btn'),
+  menuResultCount: document.getElementById('menu-result-count'),
   menuGrid: document.getElementById('menu-grid'),
   menuEmptyState: document.getElementById('menu-empty-state'),
   resetFilterBtn: document.getElementById('reset-filter-btn'),
@@ -145,12 +152,34 @@ const els = {
   scopeRoomBtn: document.getElementById('scope-room-btn'),
   historyEmpty: document.getElementById('history-empty'),
   historyList: document.getElementById('history-list'),
+  // Menu Detail Modal
+  menuDetailModal: document.getElementById('menu-detail-modal'),
+  closeDetailBtn: document.getElementById('close-detail-btn'),
+  detailImg: document.getElementById('detail-img'),
+  detailMeta: document.getElementById('detail-meta'),
+  detailTitle: document.getElementById('detail-modal-title'),
+  detailDesc: document.getElementById('detail-desc'),
+  detailPrice: document.getElementById('detail-price'),
+  detailActionWrap: document.getElementById('detail-action-wrap'),
 };
 
 function persistAll() {
   safeSaveStorage(window.localStorage, STORAGE_KEYS.RESIDENT, state.resident);
   safeSaveStorage(window.localStorage, STORAGE_KEYS.CART, state.cart);
   safeSaveStorage(window.localStorage, STORAGE_KEYS.ORDERS, state.orders);
+}
+
+function bumpCartButton() {
+  if (state.cartBumpTimer) {
+    window.clearTimeout(state.cartBumpTimer);
+  }
+  els.openCartBtn.classList.remove('is-bumped');
+  // Force reflow so rapid consecutive clicks still re-trigger the animation
+  void els.openCartBtn.offsetWidth;
+  els.openCartBtn.classList.add('is-bumped');
+  state.cartBumpTimer = window.setTimeout(() => {
+    els.openCartBtn.classList.remove('is-bumped');
+  }, 240);
 }
 
 function showToast(message) {
@@ -241,8 +270,100 @@ function renderHeaderAndHero() {
   els.footerWaLink.href = defaultWaUrl;
 }
 
+function populateMetaRow(container, item, orderCount) {
+  container.textContent = '';
+
+  const catSpan = document.createElement('span');
+  catSpan.className = 'menu-meta-cat';
+  catSpan.textContent = item.category;
+
+  const dot1 = document.createElement('span');
+  dot1.setAttribute('aria-hidden', 'true');
+  dot1.textContent = '·';
+
+  const prepSpan = document.createElement('span');
+  prepSpan.className = 'tabular-nums';
+  prepSpan.textContent = `${item.prepMinutes} mnt`;
+
+  container.append(catSpan, dot1, prepSpan);
+
+  if (orderCount > 0) {
+    const dotOrder = document.createElement('span');
+    dotOrder.setAttribute('aria-hidden', 'true');
+    dotOrder.textContent = '·';
+    const orderSpan = document.createElement('span');
+    orderSpan.className = 'menu-meta-popular tabular-nums';
+    orderSpan.textContent = `${orderCount}x dipesan`;
+    container.append(dotOrder, orderSpan);
+  } else if (item.tag) {
+    const dot2 = document.createElement('span');
+    dot2.setAttribute('aria-hidden', 'true');
+    dot2.textContent = '·';
+    const tagSpan = document.createElement('span');
+    tagSpan.className = item.isFavorite ? 'menu-meta-popular' : '';
+    tagSpan.textContent = item.tag;
+    container.append(dot2, tagSpan);
+  }
+}
+
+function createCartControl(item, qty, { large = false } = {}) {
+  if (qty === 0) {
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = large ? 'btn btn-primary btn-lg' : 'btn btn-primary';
+    addBtn.setAttribute('aria-label', `Tambah ${item.name} ke troli`);
+    addBtn.textContent = '+ Tambah';
+    addBtn.addEventListener('click', () => {
+      state.cart = addItemToCart(state.cart, item);
+      persistAll();
+      renderAll();
+      bumpCartButton();
+      showToast(`${item.name} masuk ke troli`);
+    });
+    return addBtn;
+  }
+
+  const stepper = document.createElement('div');
+  stepper.className = 'qty-stepper';
+
+  const minusBtn = document.createElement('button');
+  minusBtn.type = 'button';
+  minusBtn.className = 'qty-btn';
+  minusBtn.setAttribute('aria-label', `Kurangi jumlah ${item.name}`);
+  minusBtn.textContent = '−';
+  minusBtn.addEventListener('click', () => {
+    state.cart = updateCartItemQty(state.cart, item.id, -1);
+    persistAll();
+    renderAll();
+  });
+
+  const countSpan = document.createElement('span');
+  countSpan.className = 'qty-count tabular-nums';
+  countSpan.setAttribute('aria-label', `Jumlah ${item.name} di troli: ${qty}`);
+  countSpan.textContent = String(qty);
+
+  const plusBtn = document.createElement('button');
+  plusBtn.type = 'button';
+  plusBtn.className = 'qty-btn';
+  plusBtn.setAttribute('aria-label', `Tambah jumlah ${item.name}`);
+  plusBtn.textContent = '+';
+  plusBtn.addEventListener('click', () => {
+    state.cart = updateCartItemQty(state.cart, item.id, 1);
+    persistAll();
+    renderAll();
+    bumpCartButton();
+  });
+
+  stepper.append(minusBtn, countSpan, plusBtn);
+  return stepper;
+}
+
 function renderMenu() {
-  const filtered = filterMenuItems(MENU_ITEMS, state.categoryFilter, state.searchQuery);
+  const orderCounts = getMenuOrderCounts(state.orders);
+  const filtered = filterMenuItems(MENU_ITEMS, state.categoryFilter, state.searchQuery, {
+    onlyFavorites: state.onlyFavorites,
+    orders: state.orders,
+  });
 
   const tabButtons = els.categoryTabs.querySelectorAll('[role="tab"]');
   tabButtons.forEach((btn) => {
@@ -250,6 +371,12 @@ function renderMenu() {
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-selected', String(isActive));
   });
+
+  els.favoriteFilterBtn.classList.toggle('active', state.onlyFavorites);
+  els.favoriteFilterBtn.setAttribute('aria-pressed', String(state.onlyFavorites));
+  els.menuResultCount.textContent = state.onlyFavorites
+    ? `Menampilkan ${filtered.length} menu favorit`
+    : `Menampilkan ${filtered.length} menu`;
 
   els.menuGrid.textContent = '';
 
@@ -262,12 +389,16 @@ function renderMenu() {
   for (const item of filtered) {
     const inCart = state.cart.find((entry) => entry.item.id === item.id);
     const qty = inCart ? inCart.quantity : 0;
+    const orderCount = orderCounts[item.id] || 0;
 
     const card = document.createElement('article');
     card.className = qty > 0 ? 'menu-card in-cart' : 'menu-card';
 
-    const media = document.createElement('div');
-    media.className = 'menu-card-media';
+    const mediaBtn = document.createElement('button');
+    mediaBtn.type = 'button';
+    mediaBtn.className = 'menu-card-media';
+    mediaBtn.setAttribute('aria-label', `Lihat detail ${item.name}`);
+    mediaBtn.addEventListener('click', () => openDetailModal(item.id));
 
     const img = document.createElement('img');
     img.src = item.image;
@@ -276,49 +407,39 @@ function renderMenu() {
     img.loading = 'lazy';
     img.className = 'menu-card-img';
     img.addEventListener('error', () => {
-      media.textContent = '';
+      mediaBtn.textContent = '';
       const fallback = document.createElement('div');
       fallback.className = 'menu-card-fallback';
       const titleSpan = document.createElement('span');
       titleSpan.className = 'fw-semibold';
       titleSpan.textContent = item.name;
       fallback.appendChild(titleSpan);
-      media.appendChild(fallback);
+      mediaBtn.appendChild(fallback);
     });
-    media.appendChild(img);
+
+    const zoomHint = document.createElement('span');
+    zoomHint.className = 'menu-card-zoom-hint';
+    zoomHint.setAttribute('aria-hidden', 'true');
+    zoomHint.textContent = 'Detail Menu';
+
+    mediaBtn.append(img, zoomHint);
 
     const body = document.createElement('div');
     body.className = 'menu-card-body';
 
     const meta = document.createElement('div');
     meta.className = 'menu-meta';
-
-    const catSpan = document.createElement('span');
-    catSpan.className = 'menu-meta-cat';
-    catSpan.textContent = item.category;
-
-    const dot1 = document.createElement('span');
-    dot1.setAttribute('aria-hidden', 'true');
-    dot1.textContent = '·';
-
-    const prepSpan = document.createElement('span');
-    prepSpan.className = 'tabular-nums';
-    prepSpan.textContent = `${item.prepMinutes} mnt`;
-
-    meta.append(catSpan, dot1, prepSpan);
-
-    if (item.tag) {
-      const dot2 = document.createElement('span');
-      dot2.setAttribute('aria-hidden', 'true');
-      dot2.textContent = '·';
-      const tagSpan = document.createElement('span');
-      tagSpan.textContent = item.tag;
-      meta.append(dot2, tagSpan);
-    }
+    populateMetaRow(meta, item, orderCount);
 
     const title = document.createElement('h3');
     title.className = 'menu-card-title';
-    title.textContent = item.name;
+
+    const titleBtn = document.createElement('button');
+    titleBtn.type = 'button';
+    titleBtn.className = 'menu-card-title-btn';
+    titleBtn.textContent = item.name;
+    titleBtn.addEventListener('click', () => openDetailModal(item.id));
+    title.appendChild(titleBtn);
 
     const desc = document.createElement('p');
     desc.className = 'menu-card-desc';
@@ -331,58 +452,10 @@ function renderMenu() {
     price.className = 'menu-price tabular-nums';
     price.textContent = formatRupiah(item.price);
 
-    footer.appendChild(price);
-
-    if (qty === 0) {
-      const addBtn = document.createElement('button');
-      addBtn.type = 'button';
-      addBtn.className = 'btn btn-primary';
-      addBtn.setAttribute('aria-label', `Tambah ${item.name} ke troli`);
-      addBtn.textContent = '+ Tambah';
-      addBtn.addEventListener('click', () => {
-        state.cart = addItemToCart(state.cart, item);
-        persistAll();
-        renderAll();
-        showToast(`${item.name} masuk ke troli`);
-      });
-      footer.appendChild(addBtn);
-    } else {
-      const stepper = document.createElement('div');
-      stepper.className = 'qty-stepper';
-
-      const minusBtn = document.createElement('button');
-      minusBtn.type = 'button';
-      minusBtn.className = 'qty-btn';
-      minusBtn.setAttribute('aria-label', `Kurangi jumlah ${item.name}`);
-      minusBtn.textContent = '−';
-      minusBtn.addEventListener('click', () => {
-        state.cart = updateCartItemQty(state.cart, item.id, -1);
-        persistAll();
-        renderAll();
-      });
-
-      const countSpan = document.createElement('span');
-      countSpan.className = 'qty-count tabular-nums';
-      countSpan.setAttribute('aria-label', `Jumlah ${item.name} di troli: ${qty}`);
-      countSpan.textContent = String(qty);
-
-      const plusBtn = document.createElement('button');
-      plusBtn.type = 'button';
-      plusBtn.className = 'qty-btn';
-      plusBtn.setAttribute('aria-label', `Tambah jumlah ${item.name}`);
-      plusBtn.textContent = '+';
-      plusBtn.addEventListener('click', () => {
-        state.cart = updateCartItemQty(state.cart, item.id, 1);
-        persistAll();
-        renderAll();
-      });
-
-      stepper.append(minusBtn, countSpan, plusBtn);
-      footer.appendChild(stepper);
-    }
+    footer.append(price, createCartControl(item, qty));
 
     body.append(meta, title, desc, footer);
-    card.append(media, body);
+    card.append(mediaBtn, body);
     els.menuGrid.appendChild(card);
   }
 }
@@ -631,18 +704,15 @@ function renderCheckoutModal() {
 
     const info = document.createElement('div');
     const qTitle = document.createElement('p');
-    qTitle.className = 'text-sm fw-semibold';
-    qTitle.style.margin = '0';
+    qTitle.className = 'text-sm fw-semibold m-0';
     qTitle.textContent = 'QRIS Dapur Pondok Camar';
 
     const qNominal = document.createElement('p');
-    qNominal.className = 'mono-xs text-muted mt-1';
-    qNominal.style.marginBottom = '0';
+    qNominal.className = 'mono-xs text-muted mt-1 mb-0';
     qNominal.textContent = `Nominal: ${formatRupiah(summary.total)}`;
 
     const qInst = document.createElement('p');
-    qInst.className = 'text-xs text-muted mt-1';
-    qInst.style.marginBottom = '0';
+    qInst.className = 'text-xs text-muted mt-1 mb-0';
     qInst.textContent = currentOpt.instruction;
 
     info.append(qTitle, qNominal, qInst);
@@ -657,8 +727,7 @@ function renderCheckoutModal() {
 
       const select = document.createElement('select');
       select.id = 'payment-sub-option';
-      select.className = 'input-field input-sm mono-input';
-      select.style.backgroundColor = 'var(--bg-surface)';
+      select.className = 'input-field input-sm mono-input payment-sub-select';
 
       for (const sub of currentOpt.subOptions) {
         const optionEl = document.createElement('option');
@@ -678,16 +747,10 @@ function renderCheckoutModal() {
     }
 
     const row = document.createElement('div');
-    row.className = 'mt-2';
-    row.style.display = 'flex';
-    row.style.flexWrap = 'wrap';
-    row.style.alignItems = 'center';
-    row.style.justifyContent = 'space-between';
-    row.style.gap = '0.5rem';
+    row.className = 'mt-2 payment-copy-row';
 
     const inst = document.createElement('p');
-    inst.className = 'text-xs text-muted';
-    inst.style.margin = '0';
+    inst.className = 'text-xs text-muted m-0';
     inst.textContent = currentOpt.instruction;
     row.appendChild(inst);
 
@@ -702,7 +765,7 @@ function renderCheckoutModal() {
           state.copiedAccount = true;
           renderCheckoutModal();
         } catch {
-          // Clipboard permission unavailable
+          // Akses clipboard tidak tersedia di browser
         }
       });
       row.appendChild(copyBtn);
@@ -797,8 +860,7 @@ function renderHistoryDrawer() {
 
     if (order.note) {
       const noteP = document.createElement('p');
-      noteP.className = 'text-xs text-muted mt-2';
-      noteP.style.marginBottom = '0';
+      noteP.className = 'text-xs text-muted mt-2 mb-0';
       noteP.textContent = `Catatan: ${order.note}`;
       li.appendChild(noteP);
     }
@@ -921,6 +983,41 @@ function closeCheckoutModal() {
   els.checkoutModal.hidden = true;
 }
 
+function renderDetailModal() {
+  if (!state.activeDetailItemId) return;
+  const item = MENU_ITEMS.find((entry) => entry.id === state.activeDetailItemId);
+  if (!item) {
+    closeDetailModal();
+    return;
+  }
+
+  const orderCounts = getMenuOrderCounts(state.orders);
+  const inCart = state.cart.find((entry) => entry.item.id === item.id);
+  const qty = inCart ? inCart.quantity : 0;
+
+  els.detailImg.src = item.image;
+  els.detailImg.alt = item.name;
+  populateMetaRow(els.detailMeta, item, orderCounts[item.id] || 0);
+  els.detailTitle.textContent = item.name;
+  els.detailDesc.textContent = item.description;
+  els.detailPrice.textContent = formatRupiah(item.price);
+
+  els.detailActionWrap.textContent = '';
+  els.detailActionWrap.appendChild(createCartControl(item, qty, { large: true }));
+}
+
+function openDetailModal(itemId) {
+  state.activeDetailItemId = itemId;
+  renderDetailModal();
+  els.menuDetailModal.hidden = false;
+  els.closeDetailBtn.focus();
+}
+
+function closeDetailModal() {
+  state.activeDetailItemId = null;
+  els.menuDetailModal.hidden = true;
+}
+
 function openHistoryDrawer() {
   renderHistoryDrawer();
   els.historyDrawer.hidden = false;
@@ -934,6 +1031,7 @@ function renderAll() {
   renderHeaderAndHero();
   renderMenu();
   renderRequestSection();
+  if (!els.menuDetailModal.hidden) renderDetailModal();
   if (!els.cartDrawer.hidden) renderCartDrawer();
   if (!els.checkoutModal.hidden) renderCheckoutModal();
   if (!els.historyDrawer.hidden) renderHistoryDrawer();
@@ -1004,7 +1102,7 @@ function bindEvents() {
     showToast('Berhasil keluar dari profil kamar');
   });
 
-  // Search & category filter
+  // Search, category & favorite filter
   els.menuSearchInput.addEventListener('input', (e) => {
     state.searchQuery = e.target.value;
     renderMenu();
@@ -1017,11 +1115,23 @@ function bindEvents() {
     renderMenu();
   });
 
+  els.favoriteFilterBtn.addEventListener('click', () => {
+    state.onlyFavorites = !state.onlyFavorites;
+    renderMenu();
+  });
+
   els.resetFilterBtn.addEventListener('click', () => {
     state.categoryFilter = 'Semua';
+    state.onlyFavorites = false;
     state.searchQuery = '';
     els.menuSearchInput.value = '';
     renderMenu();
+  });
+
+  // Menu quick-view modal
+  els.closeDetailBtn.addEventListener('click', closeDetailModal);
+  els.menuDetailModal.addEventListener('click', (e) => {
+    if (e.target === els.menuDetailModal) closeDetailModal();
   });
 
   // Request menu WA
@@ -1148,6 +1258,7 @@ function bindEvents() {
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!els.checkoutModal.hidden) closeCheckoutModal();
+    else if (!els.menuDetailModal.hidden) closeDetailModal();
     else if (!els.cartDrawer.hidden) closeCartDrawer();
     else if (!els.historyDrawer.hidden) closeHistoryDrawer();
     else if (!els.loginModal.hidden) closeLoginModal();
