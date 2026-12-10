@@ -1,0 +1,6 @@
+{
+  "name": "Dapur Pondok Camar",
+  "description": "Kantin & pemesanan makanan khusus penghuni kos Pondok Camar dengan troli modern, multi-pembayaran, riwayat pesanan lokal, dan request menu WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

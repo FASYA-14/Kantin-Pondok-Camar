@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dapur Pondok Camar — Pesan Makan Anak Kos</title>
+    <meta
+      name="description"
+      content="Kantin & pemesanan makanan khusus penghuni kos Pondok Camar dengan troli modern, multi-pembayaran, riwayat pesanan lokal, dan request menu WhatsApp."
+    />
+    <meta property="og:title" content="Dapur Pondok Camar — Pesan Makan Anak Kos" />
+    <meta
+      property="og:description"
+      content="Pesan makanan hangat langsung diantar ke kamar kos Pondok Camar. Gratis ongkir antar kamar, banyak pilihan bayar, dan bisa request menu via WhatsApp."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="top" class="page-shell">
+      <!-- Top Navigation Bar (3-Zone Contract) -->
+      <header class="navbar">
+        <div class="container navbar-inner">
+          <a href="#top" class="brand-title">Dapur Pondok Camar</a>
+
+          <nav aria-label="Navigasi utama" class="nav-links">
+            <a href="#menu" class="nav-link">Menu</a>
+            <button type="button" id="nav-history-btn" class="nav-link nav-btn">
+              Riwayat
+            </button>
+            <a href="#request-menu" class="nav-link">Request Menu</a>
+            <button type="button" id="nav-login-btn" class="nav-link nav-btn nav-login">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <span id="nav-login-label">Masuk Kamar</span>
+            </button>
+          </nav>
+
+          <div class="nav-actions">
+            <button
+              type="button"
+              id="mobile-login-btn"
+              aria-label="Masuk kamar kos"
+              class="btn btn-outline btn-mobile-login"
+            >
+              <svg class="icon-sm text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <span id="mobile-login-label" class="truncate">Masuk</span>
+            </button>
+
+            <button
+              type="button"
+              id="open-cart-btn"
+              aria-label="Buka troli pesanan, 0 item"
+              class="btn btn-primary btn-cart"
+            >
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              <span>Troli</span>
+              <span id="nav-cart-count" class="tabular-nums">(0)</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <!-- Hero Section -->
+        <section class="hero-section">
+          <div class="container hero-grid">
+            <div class="hero-copy">
+              <p class="eyebrow">Kantin Internal Kos Pondok Camar · Gratis Ongkir Antar Kamar</p>
+              <h1 class="hero-title">
+                Makan hangat anak kos, diantar langsung ke depan pintu kamar.
+              </h1>
+              <p class="hero-desc">
+                Masuk dengan nomor kamar Pondok Camar Anda, pilih menu favorit, atur pesanan lewat troli modern, dan bayar praktis pakai QRIS, E-Wallet, Transfer, atau COD kamar.
+              </p>
+
+              <div class="hero-cta-row">
+                <a href="#menu" class="btn btn-primary btn-lg">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+                    <path d="M7 2v20" />
+                    <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+                  </svg>
+                  <span>Lihat Menu Hari Ini</span>
+                </a>
+
+                <button type="button" id="hero-login-btn" class="btn btn-surface btn-lg">
+                  <svg class="icon text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14" />
+                    <path d="M2 20h20" />
+                    <path d="M14 12v.01" />
+                  </svg>
+                  <span id="hero-login-label">Login Kamar Pondok Camar</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Resident Status Card -->
+            <div class="resident-card">
+              <div>
+                <div class="resident-card-header">
+                  <div>
+                    <p class="card-kicker">Status Penghuni Kos</p>
+                    <h2 id="hero-room-heading" class="resident-card-title">Belum Masuk Kamar</h2>
+                  </div>
+                  <button type="button" id="card-login-btn" class="btn btn-soft btn-sm">
+                    Masuk
+                  </button>
+                </div>
+
+                <dl class="resident-dl">
+                  <div class="resident-dl-row">
+                    <dt>Nama Penghuni</dt>
+                    <dd id="hero-resident-name" class="fw-semibold">Tamu Kos</dd>
+                  </div>
+                  <div class="resident-dl-row">
+                    <dt>Pengantaran</dt>
+                    <dd class="fw-semibold text-accent">Gratis antar kamar (Lt. 1–3)</dd>
+                  </div>
+                  <div class="resident-dl-row">
+                    <dt>Jam Dapur Buka</dt>
+                    <dd class="mono-sm">07:00 – 22:30 WIB</dd>
+                  </div>
+                  <div class="resident-dl-row">
+                    <dt>Pesanan Tersimpan</dt>
+                    <dd id="hero-order-count" class="mono-sm fw-semibold tabular-nums">0 riwayat</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="resident-card-actions">
+                <button type="button" id="hero-history-btn" class="btn btn-soft">
+                  Riwayat Pesanan
+                </button>
+                <a
+                  id="hero-wa-link"
+                  href="https://wa.me/6281395404866"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-soft"
+                >
+                  Request via WA
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Menu Catalog Section -->
+        <section id="menu" aria-labelledby="menu-section-heading" class="menu-section">
+          <div class="container">
+            <div class="menu-header">
+              <div class="menu-header-top">
+                <div>
+                  <p class="eyebrow">Pilihan Menu Dapur</p>
+                  <h2 id="menu-section-heading" class="section-title">Menu Segar Pondok Camar</h2>
+                </div>
+
+                <div class="search-box">
+                  <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="menu-search-input"
+                    aria-label="Cari menu makanan atau minuman"
+                    placeholder="Cari geprek, snack, galon..."
+                    class="search-input"
+                  />
+                </div>
+              </div>
+
+              <div id="category-tabs" role="tablist" aria-label="Kategori menu" class="segmented-tabs">
+                <button type="button" role="tab" aria-selected="true" data-category="Semua" class="tab-btn active">
+                  Semua
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-category="Makanan Berat" class="tab-btn">
+                  Makanan Berat
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-category="Camilan" class="tab-btn">
+                  Camilan
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-category="Snack Warung" class="tab-btn">
+                  Snack Warung
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-category="Minuman" class="tab-btn">
+                  Minuman
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-category="Air Galon" class="tab-btn">
+                  Air Galon
+                </button>
+              </div>
+            </div>
+
+            <div id="menu-grid" class="menu-grid"></div>
+
+            <div id="menu-empty-state" class="empty-box" hidden>
+              <p class="empty-title">Menu tidak ditemukan</p>
+              <p class="empty-desc">
+                Coba kata kunci lain atau request menu favorit Anda langsung via WhatsApp di bawah.
+              </p>
+              <button type="button" id="reset-filter-btn" class="btn btn-surface">
+                Tampilkan Semua Menu
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- WhatsApp Request Menu Section -->
+        <section id="request-menu" aria-labelledby="request-menu-heading" class="request-section">
+          <div class="container request-grid">
+            <div class="request-intro">
+              <p class="eyebrow">Request Menu Khusus Kos</p>
+              <h2 id="request-menu-heading" class="section-title request-title">
+                Pengen menu di luar daftar? Request langsung via WhatsApp
+              </h2>
+              <p class="request-desc">
+                Tulis makanan atau minuman yang sedang Anda inginkan. Saat tombol ditekan, WhatsApp admin Pondok Camar (
+                <span class="mono-inline fw-semibold">0813-9540-4866</span>) langsung terbuka dengan format pesan siap kirim.
+              </p>
+
+              <div class="quick-requests">
+                <p class="quick-requests-label">Pilihan cepat request anak kos:</p>
+                <div id="quick-request-chips" class="quick-chips"></div>
+              </div>
+            </div>
+
+            <div class="request-card">
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="wa-request-menu" class="field-label">Menu yang Di-request</label>
+                  <input
+                    id="wa-request-menu"
+                    type="text"
+                    placeholder="Contoh: Nasi Padang Rendang"
+                    class="input-field"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="wa-request-notes" class="field-label">Jumlah / Catatan Tambahan</label>
+                  <input
+                    id="wa-request-notes"
+                    type="text"
+                    placeholder="Contoh: 1 porsi, buat makan malam jam 7"
+                    class="input-field"
+                  />
+                </div>
+              </div>
+
+              <div class="wa-preview-box">
+                <p class="wa-preview-label">Preview Template Pesan WhatsApp</p>
+                <pre id="wa-preview-text" class="wa-preview-pre"></pre>
+              </div>
+
+              <div class="request-card-footer">
+                <p class="wa-target-text">
+                  Tujuan: <span class="mono-inline fw-medium">WhatsApp 0813-9540-4866</span>
+                </p>
+                <a
+                  id="wa-request-link"
+                  href="https://wa.me/6281395404866"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary btn-lg"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+                  </svg>
+                  <span>Kirim Request via WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <div>
+            <p class="footer-brand">Dapur Pondok Camar</p>
+            <p class="footer-sub">Layanan pesan makan khusus penghuni Kos Pondok Camar</p>
+          </div>
+
+          <div class="footer-links">
+            <button type="button" id="footer-login-btn" class="footer-link-btn">Login Kamar Kos</button>
+            <button type="button" id="footer-history-btn" class="footer-link-btn">Riwayat Pesanan</button>
+            <a
+              id="footer-wa-link"
+              href="https://wa.me/6281395404866"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-wa-link"
+            >
+              WhatsApp Request (0813-9540-4866)
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Transient Toast -->
+    <div id="toast-notice" role="status" aria-live="polite" class="toast-notice" hidden>
+      <span id="toast-message"></span>
+      <button type="button" id="toast-open-cart-btn" class="toast-action">Buka Troli</button>
+    </div>
+
+    <!-- Resident Login Modal -->
+    <div id="login-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resident-login-title" hidden>
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Penghuni Pondok Camar</p>
+            <h2 id="resident-login-title" class="modal-title">Masuk sebagai Anak Kos</h2>
+          </div>
+          <button type="button" id="close-login-btn" aria-label="Tutup dialog login anak kos" class="icon-close-btn">
+            ✕
+          </button>
+        </div>
+
+        <p class="modal-subtitle">
+          Data kamar disimpan otomatis di perangkat Anda agar pengantaran makanan dan template WhatsApp langsung sesuai kamar.
+        </p>
+
+        <form id="login-form" class="form-stack" novalidate>
+          <div class="form-field">
+            <label for="resident-name" class="field-label">Nama Lengkap</label>
+            <input id="resident-name" type="text" placeholder="Contoh: Raka Pratama" class="input-field" />
+            <p id="err-resident-name" class="field-error" hidden></p>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="resident-room" class="field-label">Nomor Kamar</label>
+              <select id="resident-room" class="input-field"></select>
+            </div>
+            <div class="form-field">
+              <label for="resident-floor" class="field-label">Lantai Kos</label>
+              <select id="resident-floor" class="input-field">
+                <option value="Lantai 1">Lantai 1</option>
+                <option value="Lantai 2">Lantai 2</option>
+                <option value="Lantai 3">Lantai 3</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="custom-room-wrap" class="form-field" hidden>
+            <label for="resident-custom-room" class="field-label">Tulis Nomor Kamar Anda</label>
+            <input id="resident-custom-room" type="text" placeholder="Contoh: Kamar 21B" class="input-field" />
+          </div>
+          <p id="err-resident-room" class="field-error" hidden></p>
+
+          <div class="form-field">
+            <label for="resident-phone" class="field-label">Nomor WhatsApp Aktif</label>
+            <input id="resident-phone" type="tel" placeholder="Contoh: 081234567890" class="input-field mono-input" />
+            <p id="err-resident-phone" class="field-error" hidden></p>
+          </div>
+
+          <div class="modal-actions-between">
+            <button type="button" id="logout-btn" class="btn btn-outline-danger" hidden>
+              Keluar Kamar
+            </button>
+            <button type="submit" id="login-submit-btn" class="btn btn-primary btn-lg">
+              Masuk ke Pondok Camar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Shopping Cart Drawer -->
+    <div id="cart-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" hidden>
+      <div class="drawer-overlay" data-close-cart="true"></div>
+      <aside class="drawer-panel">
+        <div class="drawer-header">
+          <div>
+            <h2 id="cart-drawer-title" class="drawer-title">Troli Pesanan</h2>
+            <p id="cart-subtitle" class="drawer-subtitle tabular-nums">0 item dipilih</p>
+          </div>
+          <div class="drawer-header-actions">
+            <button type="button" id="clear-cart-btn" class="btn-text-danger" hidden>Kosongkan</button>
+            <button type="button" id="close-cart-btn" aria-label="Tutup troli pesanan" class="icon-close-btn">✕</button>
+          </div>
+        </div>
+
+        <div class="drawer-room-banner">
+          <div class="min-w-0">
+            <p id="cart-room-title" class="banner-title truncate">Belum masuk kamar kos</p>
+            <p id="cart-room-desc" class="banner-desc truncate">Pilih kamar Pondok Camar agar diantar tepat</p>
+          </div>
+          <button type="button" id="cart-change-room-btn" class="btn btn-surface btn-xs">Masuk</button>
+        </div>
+
+        <div id="cart-body" class="drawer-body">
+          <div id="cart-empty" class="drawer-empty">
+            <h3 class="empty-title">Troli Anda masih kosong</h3>
+            <p class="empty-desc">
+              Pilih makanan hangat, camilan, atau minuman segar dari menu Pondok Camar untuk mulai memesan.
+            </p>
+            <button type="button" id="cart-browse-btn" class="btn btn-primary">Lihat Daftar Menu</button>
+          </div>
+
+          <div id="cart-content" hidden>
+            <ul id="cart-items-list" class="cart-list"></ul>
+            <div class="form-field mt-4">
+              <label for="cart-order-note" class="field-label">Catatan Pesanan (Opsional)</label>
+              <textarea
+                id="cart-order-note"
+                rows="2"
+                placeholder="Contoh: Sambal dipisah, taruh di meja depan kamar ya"
+                class="textarea-field"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="cart-footer" class="drawer-footer" hidden>
+          <dl class="totals-dl">
+            <div class="totals-row">
+              <dt id="cart-subtotal-label">Subtotal (0 menu)</dt>
+              <dd id="cart-subtotal-value" class="mono-sm tabular-nums">Rp 0</dd>
+            </div>
+            <div class="totals-row">
+              <dt>Ongkir Antar Kamar</dt>
+              <dd class="fw-semibold text-accent">Gratis</dd>
+            </div>
+            <div class="totals-row totals-grand">
+              <dt>Total Bayar</dt>
+              <dd id="cart-total-value" class="mono-md tabular-nums">Rp 0</dd>
+            </div>
+          </dl>
+
+          <button type="button" id="proceed-checkout-btn" class="btn btn-primary btn-block btn-lg">
+            Pilih Pembayaran &amp; Checkout →
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Checkout & Multi-Payment Modal -->
+    <div id="checkout-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title" hidden>
+      <div class="modal-card modal-lg modal-flex">
+        <div class="modal-header modal-header-sticky">
+          <div>
+            <p class="eyebrow">Dapur Pondok Camar</p>
+            <h2 id="checkout-modal-title" class="modal-title">Checkout &amp; Pembayaran</h2>
+          </div>
+          <button type="button" id="close-checkout-btn" aria-label="Tutup halaman checkout" class="icon-close-btn">
+            ✕
+          </button>
+        </div>
+
+        <form id="checkout-form" class="checkout-form" novalidate>
+          <div class="checkout-scroll-body">
+            <section class="checkout-section" aria-labelledby="checkout-resident-heading">
+              <h3 id="checkout-resident-heading" class="checkout-section-title">1. Tujuan Pengantaran Pondok Camar</h3>
+
+              <div id="checkout-resident-summary" class="checkout-resident-summary" hidden>
+                <div>
+                  <p id="checkout-resident-text" class="fw-semibold"></p>
+                  <p id="checkout-resident-phone" class="mono-xs text-muted"></p>
+                </div>
+                <span class="text-xs fw-semibold text-accent">Gratis Ongkir Kos</span>
+              </div>
+
+              <div id="checkout-guest-fields" class="form-grid-2 mt-3" hidden>
+                <div class="form-field">
+                  <label for="checkout-guest-name" class="field-label-sm">Nama Anak Kos</label>
+                  <input id="checkout-guest-name" type="text" placeholder="Nama Anda" class="input-field input-sm" />
+                  <p id="err-checkout-name" class="field-error" hidden></p>
+                </div>
+                <div class="form-field">
+                  <label for="checkout-guest-phone" class="field-label-sm">Nomor WhatsApp</label>
+                  <input id="checkout-guest-phone" type="tel" placeholder="08xxxxxxxxxx" class="input-field input-sm mono-input" />
+                  <p id="err-checkout-phone" class="field-error" hidden></p>
+                </div>
+                <div class="form-field">
+                  <label for="checkout-guest-room" class="field-label-sm">Nomor Kamar</label>
+                  <select id="checkout-guest-room" class="input-field input-sm"></select>
+                </div>
+                <div class="form-field">
+                  <label for="checkout-guest-floor" class="field-label-sm">Lantai</label>
+                  <select id="checkout-guest-floor" class="input-field input-sm">
+                    <option value="Lantai 1">Lantai 1</option>
+                    <option value="Lantai 2">Lantai 2</option>
+                    <option value="Lantai 3">Lantai 3</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section class="checkout-section" aria-labelledby="checkout-payment-heading">
+              <h3 id="checkout-payment-heading" class="checkout-section-title">2. Pilih Metode Pembayaran</h3>
+              <div id="payment-radiogroup" role="radiogroup" aria-label="Metode pembayaran" class="payment-grid"></div>
+
+              <div id="payment-detail-box" class="payment-detail-box"></div>
+            </section>
+
+            <section class="checkout-section">
+              <label for="checkout-note" class="field-label-sm">Catatan Tambahan untuk Dapur</label>
+              <input
+                id="checkout-note"
+                type="text"
+                placeholder="Misal: Sambal sedang, jangan pakai timun"
+                class="input-field input-sm mt-1"
+              />
+            </section>
+          </div>
+
+          <div class="checkout-sticky-footer">
+            <div>
+              <p id="checkout-summary-meta" class="text-xs text-muted tabular-nums">0 item · Gratis Ongkir Kos</p>
+              <p id="checkout-summary-total" class="mono-lg fw-bold tabular-nums">Rp 0</p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">Buat Pesanan Sekarang</button>
+          </div>
+        </form>
+
+        <!-- Receipt View -->
+        <div id="checkout-receipt" class="checkout-scroll-body" hidden>
+          <div class="receipt-card">
+            <p id="receipt-order-meta" class="mono-xs fw-semibold text-accent"></p>
+            <h3 id="receipt-heading" class="receipt-title"></h3>
+            <p id="receipt-resident" class="receipt-resident"></p>
+
+            <div class="receipt-divider">
+              <h4 class="receipt-subheading">Ringkasan Pembayaran &amp; Menu</h4>
+              <ul id="receipt-items-list" class="receipt-items"></ul>
+              <div class="receipt-total-row">
+                <span id="receipt-payment-method" class="text-sm text-muted"></span>
+                <span id="receipt-total-amount" class="mono-md fw-bold tabular-nums text-accent"></span>
+              </div>
+              <p id="receipt-note" class="text-xs text-muted mt-2" hidden></p>
+            </div>
+          </div>
+
+          <div class="receipt-actions">
+            <a
+              id="receipt-wa-link"
+              href="https://wa.me/6281395404866"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-lg flex-1"
+            >
+              Kirim Bukti / Info ke WhatsApp
+            </a>
+            <button type="button" id="receipt-history-btn" class="btn btn-surface btn-lg flex-1">
+              Lihat Riwayat Pesanan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order History Drawer -->
+    <div id="history-drawer" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="order-history-title" hidden>
+      <div class="drawer-overlay" data-close-history="true"></div>
+      <aside class="drawer-panel drawer-panel-lg">
+        <div class="drawer-header">
+          <div>
+            <h2 id="order-history-title" class="drawer-title">Riwayat Pesanan</h2>
+            <p id="history-subtitle" class="drawer-subtitle">Tersimpan lokal di perangkat Anda (0 transaksi)</p>
+          </div>
+          <div class="drawer-header-actions">
+            <button type="button" id="clear-history-btn" class="btn-text-danger" hidden>Bersihkan</button>
+            <button type="button" id="close-history-btn" aria-label="Tutup riwayat pesanan" class="icon-close-btn">✕</button>
+          </div>
+        </div>
+
+        <div id="history-scope-bar" class="history-scope-bar" hidden>
+          <div class="segmented-tabs">
+            <button type="button" id="scope-all-btn" class="tab-btn active">Semua Pesanan</button>
+            <button type="button" id="scope-room-btn" class="tab-btn">Khusus Kamar</button>
+          </div>
+        </div>
+
+        <div class="drawer-body">
+          <div id="history-empty" class="drawer-empty">
+            <h3 class="empty-title">Belum ada riwayat pesanan</h3>
+            <p class="empty-desc">
+              Setelah melakukan checkout, rincian pesanan Anda akan otomatis tersimpan di sini untuk dipesan ulang kapan saja.
+            </p>
+          </div>
+          <ul id="history-list" class="history-list" hidden></ul>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
