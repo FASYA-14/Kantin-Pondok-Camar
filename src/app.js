@@ -264,7 +264,7 @@ function renderMenu() {
     const qty = inCart ? inCart.quantity : 0;
 
     const card = document.createElement('article');
-    card.className = 'menu-card';
+    card.className = qty > 0 ? 'menu-card in-cart' : 'menu-card';
 
     const media = document.createElement('div');
     media.className = 'menu-card-media';
