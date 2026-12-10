@@ -1,6 +1,14 @@
 export const WHATSAPP_ADMIN_NUMBER = '6281395404866';
 export const WHATSAPP_DISPLAY_NUMBER = '0813-9540-4866';
 
+export const KOST_INFO = {
+  name: 'Pondok Camar 1',
+  address: 'Gg. Bp Hari, Ledeng, Kec. Cidadap, Kota Bandung, Jawa Barat 40143',
+  mapsUrl: 'https://maps.app.goo.gl/tBzY25RsFEpVSzMX6',
+  embedUrl:
+    'https://www.google.com/maps?q=Pondok+Camar+1,+Gg.+Bp+Hari,+Ledeng,+Kec.+Cidadap,+Kota+Bandung,+Jawa+Barat+40143&t=&z=16&ie=UTF8&iwloc=&output=embed',
+};
+
 export const PONDOK_CAMAR_ROOMS = [
   { room: 'Kamar 01', floor: 'Lantai 1' },
   { room: 'Kamar 02', floor: 'Lantai 1' },

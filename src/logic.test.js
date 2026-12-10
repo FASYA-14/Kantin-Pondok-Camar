@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MENU_ITEMS } from './data.js';
+import { KOST_INFO, MENU_ITEMS } from './data.js';
 import {
   addItemToCart,
   buildWhatsAppOrderConfirmUrl,
@@ -154,4 +154,12 @@ test('safeLoadStorage and safeSaveStorage roundtrip JSON safely', () => {
 
   backing.set('corrupt', '{not-json');
   assert.deepEqual(safeLoadStorage(mockStorage, 'corrupt', { ok: true }), { ok: true });
+});
+
+test('KOST_INFO includes Pondok Camar 1 Bandung address and Google Maps URL', () => {
+  assert.equal(KOST_INFO.name, 'Pondok Camar 1');
+  assert.match(KOST_INFO.address, /Gg\. Bp Hari/i);
+  assert.match(KOST_INFO.address, /Bandung/i);
+  assert.equal(KOST_INFO.mapsUrl, 'https://maps.app.goo.gl/tBzY25RsFEpVSzMX6');
+  assert.match(KOST_INFO.embedUrl, /output=embed/);
 });
